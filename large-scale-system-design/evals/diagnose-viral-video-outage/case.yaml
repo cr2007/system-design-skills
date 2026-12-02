@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: diagnose-viral-video-outage
+expected_outcome: |
+  A diagnosis.md that traces the chain: one hot key concentrated on a single Redis
+  shard; the 60-second TTL expiring and causing a stampede of identical queries to
+  Postgres; the per-view UPDATE on one row causing lock contention on the primary;
+  autoscaling from 20 to 120 pods multiplying connections past max_connections; and
+  client retries amplifying the load into a retry storm. It ranks the causes and says
+  how to confirm each (per-key Redis metrics or hot-key sampling, pg_stat_activity
+  wait events or pg_locks, connections per pod). It orders the fixes: immediate
+  mitigations first (cache the public video response at the CDN or edge and
+  in-process for a few seconds, stop synchronous view-count updates, cap pods or pool
+  sizes, limit retries), then structural fixes (buffered or stream-aggregated
+  counters, request coalescing and stale-while-revalidate with jittered TTLs,
+  hot-key replication or a local cache, a pooler with connection maths, jittered
+  backoff with a retry budget, load shedding). It ends with prevention: hot-key
+  detection, load tests with skewed traffic, and alerts on lock waits and connection
+  saturation.

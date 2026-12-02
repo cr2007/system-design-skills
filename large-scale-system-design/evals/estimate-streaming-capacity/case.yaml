@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: estimate-streaming-capacity
+expected_outcome: |
+  An estimates.md with a table of assumptions and the formula behind each result:
+  about 10M daily viewers and 1.2 billion watch minutes a day; average concurrency of
+  roughly 830,000 streams (minutes per day divided by 1,440) with a stated evening
+  peak factor taking the peak to a few million; an assumed bitrate (around 5 Mbps for
+  HD) giving average egress of roughly 4 Tbps and a peak several times higher, with
+  bits and bytes converted correctly (about 45 PB of egress a day at 5 Mbps); catalog
+  storage computed from hours of content times renditions and codecs, landing well
+  under a few petabytes and shown to be small next to egress. It concludes that
+  egress dominates, so the CDN is the core of the design: popular titles pushed to
+  edge caches or ISP-embedded appliances during off-peak hours because the catalog is
+  known in advance, multi-CDN or an own CDN at this scale, and encoding efficiency
+  (per-title encoding, efficient codecs) as a major cost lever. Each number is tied to
+  the decision it drives.

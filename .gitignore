@@ -1,0 +1,5 @@
+# Skill-creator working folders (test runs, grading, snapshots)
+*-workspace/
+
+# OS clutter
+.DS_Store

@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: review-feed-design
+expected_outcome: |
+  A review.md ranked by severity that flags: per-follower fan-out in a synchronous
+  loop and notifications sent inside the POST request (times out for partner creators
+  with millions of followers, and retries duplicate timeline rows and notifications),
+  fixed by asynchronous batched fan-out with read-time merging for very large
+  accounts; images sent as base64 through the API, stored in Postgres bytea and served
+  by the API, fixed by presigned direct uploads to object storage, resized variants and
+  CDN delivery; likes as a bare counter UPDATE with no likes table (double likes,
+  negative counts, a hot row on viral posts), fixed by a likes table unique on user
+  and post plus aggregated counters; sharding the timeline by post_id, which
+  contradicts the per-user read pattern, fixed by sharding on user_id; offset
+  pagination and fetching posts one at a time, fixed by cursors and batched hydration
+  from a cache; sessions in a single non-persistent Redis with no replica, and a
+  24-hour whole-feed cache that goes stale; bigserial IDs from one database. It also
+  calls out over-engineering for a 4-person team at 50k daily users (12
+  microservices, self-managed Kubernetes, self-hosted Kafka) and recommends a modular
+  monolith on managed services with an outbox or queue, naming the triggers for when
+  to split.
+context:
+  scaffold_script: place-files.sh

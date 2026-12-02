@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: design-short-video-app
+expected_outcome: |
+  An architecture.md that estimates capacity with stated assumptions and names video
+  delivery bandwidth (CDN egress) as the dominant resource; places the product on a
+  scaling ladder and starts with a stage-appropriate design (a modular monolith or a
+  few services on managed GCP products) instead of microservices, Kafka or sharding on
+  day one; sends uploads straight to object storage with resumable uploads; transcodes
+  asynchronously into an adaptive bitrate ladder (HLS or DASH) served through a CDN
+  with signed URLs and client prefetch of the next clips; accounts for variable mobile
+  networks; starts the feed with heuristics (follows, trending, fresh content with
+  staged exposure) plus impression logging and a roadmap to a multi-stage
+  recommendation pipeline; uses aggregated counters and an event pipeline instead of a
+  database update per view or like; holds new videos back from wide distribution until
+  moderation passes; handles a viral video's hot keys; lists failure modes; and gives
+  a scaling roadmap with upgrade triggers toward 5M daily users.

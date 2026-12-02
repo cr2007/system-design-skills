@@ -1,0 +1,184 @@
+# Output formats
+
+Use the template that matches the mode. Drop a section when it truly doesn't apply (a product without video has no media section), and say so in one line, so the reader knows it wasn't forgotten.
+
+Write for the people who will build and run the system. Every recommendation carries its reason, tied to their numbers and stage ("because egress is about 3 PB a day, the CDN is the core of this design"), not a generic best practice. Mark estimates as estimates, and label prices and vendor limits with a date or leave them out: they change.
+
+## A: Design doc
+
+```markdown
+# <System name>: architecture
+
+## Summary
+Three to five sentences: what it does, the stage it's designed for, the dominant resource,
+and the key decisions.
+
+## Requirements and assumptions
+Functional: the core actions.
+Non-functional, with numbers: daily users now and target, peak factor, latency targets,
+availability SLO, consistency needs per feature, regions.
+Mark guesses as assumptions.
+
+## Capacity estimates
+| Input | Assumption |
+| Quantity | Calculation | Result | Decision it drives |
+Name the dominant resource.
+
+## Stage on the scaling ladder
+Where the product is now, what this design targets, and the seams built for later stages.
+
+## Actions and how they're processed
+| Action or event | Mode | Why |
+(sync / async-internal / async-external)
+
+## APIs
+The key endpoints or messages: method, path, purpose, idempotency, pagination.
+
+## Data model and storage
+Entities, access patterns, the store for each, partition keys, ID scheme,
+consistency per feature, what is derived and how it's rebuilt.
+
+## Services and hosting
+| Service | Responsibility | Hosting type | Example platform | Why |
+
+## Data flow
+A Mermaid flowchart: clients, CDN, gateway, services, stores, caches, queues and streams,
+external providers. Show the read path and the write path.
+
+## Read path
+Cache layers, CDN, invalidation, hot-key handling.
+
+## Write path and asynchronous work
+Jobs, queues, streams, outbox or change data capture, idempotency, retries.
+
+## Domain deep dives
+Only those that apply: media pipeline, feed and recommendations, real-time and
+notifications, search, payments and webhooks.
+
+## Hot spots and skew
+Viral items, large accounts, peak hours: what happens and how it's absorbed.
+
+## Resilience and operations
+SLOs, timeouts and retries, rate limits, degradation plan, deploy safety,
+zones and regions, observability.
+
+## Failure modes
+| Scenario | What happens | Mitigation |
+Core cases (dies halfway, runs twice, out of order, exceeds a timeout, user leaves after
+paying) and scale cases (viral key, large-account fan-out, cold cache, replica lag,
+zone or region loss, consumer lag, retry storm, bad deploy, 10x surge).
+
+## Cost drivers
+The few line items that dominate, and the levers for each.
+
+## Scaling roadmap
+| Component | Now | Upgrade trigger | Next |
+
+## Open questions
+What you need from the user to firm up the design.
+```
+
+For an Estimate request, the Requirements, Capacity estimates and Cost drivers sections on their own make a complete answer, with a closing line on what the numbers mean for the design.
+
+## B: Diagnosis
+
+```markdown
+# Diagnosis: <symptom in a few words>
+
+## What's happening
+Two to four sentences tracing the mechanism, from the trigger to the symptom.
+
+## Likely causes, ranked
+1. **<Cause>**: why it fits the evidence. **Confirm by:** <a specific metric, log query or command>.
+2. ...
+
+## Fixes, in order
+Immediate mitigation first (shed load, cache at the edge, disable a feature, scale out),
+then the structural fixes. For each: what to change and why.
+
+## Preventing it next time
+Monitoring, alerts, limits, load tests with realistic skew, game days.
+```
+
+Walk the path layer by layer: client, CDN, load balancer, service, cache, database or stream. Incidents at scale usually combine layers: a hot key that overloads one cache node, misses that stampede the database, and retries that keep it down.
+
+## C: Review
+
+```markdown
+# Review: <what was reviewed>
+
+## Verdict
+One or two sentences: will it work at the stated scale, and what must change first.
+
+## Findings
+### Critical (data loss, security hole, outage at expected load, unbounded cost)
+- **<Title>** (component or `file:line`). What goes wrong: <a concrete scenario with numbers>. Fix: <the change>.
+### High (falls over at the next 10x, hot spots, retry storms, missing idempotency, no degradation path)
+### Medium
+### Low
+
+## Over-engineering
+Parts built for a stage the product hasn't reached, the cost they add now, and what to do
+instead. Leave this out if there are none.
+
+## What's already good
+Short bullets, so the user knows what to keep.
+
+## Suggested shape
+Optional: a short sketch or diagram of the corrected design when the fixes interact.
+```
+
+Describe each finding as a concrete failure scenario ("a creator with 2 million followers posts, and the request loops over 2 million inserts, times out, and the client retries, so the post is fanned out twice"). Reviews at scale should catch both under-engineering and over-engineering.
+
+## D: Decision
+
+```markdown
+**Recommendation:** <one sentence>
+
+**Why, for your situation:**
+- <reason tied to their numbers and stage>
+- <reason>
+- <reason>
+
+**The trade-off you're accepting:** <one or two sentences>
+
+**Revisit when:** <the observable signal that should reopen the decision>
+```
+
+Keep a decision to roughly a screen. If answering properly needs a full design, say so and offer one.
+
+## E: Interview walkthrough
+
+Follow the order interviewers expect, and keep each part proportionate to a 45-to-60-minute conversation:
+
+```markdown
+# Design <product>
+
+## 1. Requirements (about 5 minutes)
+Functional: the three to five core features in scope, and what's explicitly out.
+Non-functional: scale, latency, availability, consistency per feature.
+
+## 2. Estimates (about 5 minutes)
+The few numbers that matter, with formulas; name the dominant resource.
+
+## 3. API
+The key endpoints.
+
+## 4. Data model
+Entities, stores, partition keys.
+
+## 5. High-level design
+A diagram and a walk through the main read and write paths.
+
+## 6. Deep dives (most of the time)
+Two or three of the hardest parts, for example video delivery, feed generation,
+counters under viral load. Compare options and choose.
+
+## 7. Bottlenecks and failure modes
+What breaks first, and how it's handled.
+
+## 8. Evolution
+What changes at 10x, and what you would build first if starting tomorrow.
+```
+
+What interviewers listen for: clarifying questions before designing, numbers that drive choices, trade-offs stated out loud ("fan-out on write makes reads cheap but celebrity posts expensive, so..."), and awareness of failure. Name the trade-off every time you choose.
