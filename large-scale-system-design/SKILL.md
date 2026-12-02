@@ -53,7 +53,7 @@ Decide which stage the product is at now and which stage the target implies. Des
 
 Read `references/capacity-estimation.md`.
 
-Work out peak requests per second for reads and writes, storage growth, outgoing bandwidth, concurrent connections and event volume. Name the dominant resource. For video it's usually CDN bandwidth and storage; for feeds, read traffic and fan-out; for chat, concurrent connections. Design effort goes where the dominant resource is.
+Work out peak requests per second for reads and writes, storage growth, outgoing bandwidth, concurrent connections and event volume. Name the dominant resource. For video it's usually CDN bandwidth and storage; for feeds, read traffic and fan-out; for chat, concurrent connections. Design effort goes where the dominant resource is. Finish with a unit cost (per daily user per month, from dated list prices), because at scale the bill often breaks before the servers do.
 
 ### 4. Classify every action
 
@@ -125,6 +125,8 @@ Write the answers into the output. Most designs look fine on the happy path at a
 ### 12. Write the output
 
 Read `references/output-formats.md` and use the template for the mode. For a filled-in design doc, see `references/examples/short-video-platform.md`.
+
+In Diagnose mode, order fixes by how fast they take effect. What can change today through configuration, flags, limits and cache rules comes first; server code changes come next; anything that needs a client app release comes last, however important it is. In Review mode, give every item you advise postponing its own observable trigger.
 
 ## Principles
 

@@ -97,9 +97,18 @@ For a Netflix-like service, the shape changes:
 - Peaks are sharp: evenings in each time zone.
 - Because the catalog is known in advance, popular titles can be pushed to edge caches ahead of demand, during off-peak hours. User-generated platforms can't do that for their long tail.
 
+## Turning estimates into cost
+
+At scale, the bill often breaks before the servers do, so finish every estimate with money:
+- **Unit costs:** cost per daily user per month, and per 1,000 minutes watched (or per 1,000 requests). Unit costs stay meaningful as the product grows, where a monthly total doesn't.
+- **Formula:** monthly delivery GB per daily user × price per GB, plus storage GB-months × price, plus compute. In the worked example above, 3.4 PB a day across 10 million users is about 10 GB of delivery per daily user per month.
+- **Prices:** take them from the provider's current pricing page, and write the source and date next to them. Check the plan's limits as well as its headline price: flat-rate and tiered plans often cap requests or bandwidth, and your traffic must fit inside them. Show a range: list price, and a lower committed-use figure, because negotiated pricing at petabyte volumes is usually far below list.
+- **Compare with revenue per user.** If delivery alone costs more than a user brings in, the design has to change (lower bitrate caps, efficient codecs, better cache hit ratios, committed pricing) before growth makes it worse.
+
 ## Common mistakes
 
 - Mixing bits and bytes, a factor of 8
+- Stopping at bandwidth and storage without a unit cost, which hides whether the business works at scale
 - Using averages without a peak factor
 - Forgetting derived data: renditions, thumbnails, indexes, replicas, backups
 - Ignoring skew: one viral item can take a large share of all reads for a single key

@@ -18,5 +18,7 @@ expected_outcome: |
   microservices, self-managed Kubernetes, self-hosted Kafka) and recommends a modular
   monolith on managed services with an outbox or queue, naming the triggers for when
   to split.
+  Every item it advises postponing, sharding included, gets its own observable
+  trigger, and it sizes the dominant load with numbers.
 context:
   scaffold_script: place-files.sh

@@ -151,7 +151,7 @@ flowchart LR
 3. **Storage growth.** Lever: lifecycle tiering; delete originals of rejected uploads.
 4. **Moderation per minute.** Lever: hash matching and cheap classifiers first, expensive review only for borderline cases.
 
-Plug in current AWS prices when budgeting; at list prices, egress dominates the bill at both scales.
+**Unit cost:** about 10 GB of delivery per daily user per month at both scales (2 PB ÷ 200,000 users; 100 PB ÷ 10 million). So delivery costs roughly 10 GB × the CDN's price per GB, per daily user per month. Take that price from CloudFront's current pricing page, note the date, and show list and committed-use figures side by side; then compare the result with expected revenue per user. At list prices, egress dominates the bill at both scales.
 
 ## Scaling roadmap
 | Component | Now | Upgrade trigger | Next |
@@ -162,9 +162,9 @@ Plug in current AWS prices when budgeting; at list prices, egress dominates the 
 | Events | Kinesis plus Firehose | More consumers and teams, longer retention, schema governance | Managed Kafka with a schema registry and Flink |
 | Transcoding | MediaConvert | The bill justifies a team; popular clips need AV1 or HEVC | Own chunked pipeline on spot instances |
 | CDN | CloudFront | Egress is the top cost; regional quality issues | Multi-CDN steered by real-user measurements |
-| Services | Modular monolith | Teams block each other; the feed scales differently | Extract feed and ranking, media, notifications |
-| Search | Postgres full-text | Relevance or latency complaints | OpenSearch, fed by change data capture |
-| Regions | One region, three zones, global CDN | Expansion beyond Europe; recovery targets tighten | A warm standby region, then regional read stacks |
+| Services | Modular monolith | Release lead time rising because teams wait on each other; feed ranking CPU several times the rest of the API at peak | Extract feed and ranking, media, notifications |
+| Search | Postgres full-text | Search p95 above about 300 ms, or search queries above about 20% of database CPU | OpenSearch, fed by change data capture |
+| Regions | One region, three zones, global CDN | p95 API latency for a new market's users misses the SLO, or the committed recovery time is shorter than restoring from backups takes | A warm standby region, then regional read stacks |
 
 ## Open questions
 - Which markets come after the UK and Ireland, and when? That decides the second region.

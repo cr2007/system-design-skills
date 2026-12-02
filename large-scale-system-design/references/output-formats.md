@@ -69,7 +69,9 @@ paying) and scale cases (viral key, large-account fan-out, cold cache, replica l
 zone or region loss, consumer lag, retry storm, bad deploy, 10x surge).
 
 ## Cost drivers
-The few line items that dominate, and the levers for each.
+The few line items that dominate, the levers for each, and a unit cost
+(per daily user per month, or per 1,000 minutes watched) from list prices
+labelled with their source and date. Compare it with expected revenue per user.
 
 ## Scaling roadmap
 | Component | Now | Upgrade trigger | Next |
@@ -93,14 +95,31 @@ Two to four sentences tracing the mechanism, from the trigger to the symptom.
 2. ...
 
 ## Fixes, in order
-Immediate mitigation first (shed load, cache at the edge, disable a feature, scale out),
-then the structural fixes. For each: what to change and why.
+
+### Today: stop the bleeding
+Changes that take effect within hours with no code release and no app release:
+configuration, feature flags and kill switches, autoscaling and pool limits, timeouts,
+CDN or edge cache rules, rate limits.
+
+### This week
+Small server-side code changes that remove the trigger.
+
+### Structural
+The changes that keep it from happening at the next 10x, each with its trigger or deadline.
+
+For every fix: what to change, why, and what it needs to ship
+(config, server deploy, schema migration, or a client app release).
+
+## If it happens again before the fixes land
+A short runbook: the signal to watch, and the switches to flip, in order.
 
 ## Preventing it next time
 Monitoring, alerts, limits, load tests with realistic skew, game days.
 ```
 
 Walk the path layer by layer: client, CDN, load balancer, service, cache, database or stream. Incidents at scale usually combine layers: a hot key that overloads one cache node, misses that stampede the database, and retries that keep it down.
+
+Order fixes by how fast they take effect, not by how important they are. A fix that needs a mobile app release takes days or weeks to reach most users, so it can never be the first line of defence, however right it is. Keep every "Confirm by" check concrete (a query, a command, a metric name), because the team will run them while reading.
 
 ## C: Review
 
@@ -118,8 +137,10 @@ One or two sentences: will it work at the stated scale, and what must change fir
 ### Low
 
 ## Over-engineering
-Parts built for a stage the product hasn't reached, the cost they add now, and what to do
-instead. Leave this out if there are none.
+Parts built for a stage the product hasn't reached, the cost they add now, what to do
+instead, and the observable trigger (a metric, threshold or symptom) for adopting each one
+later. Every deferred item gets its own trigger, sharding included. Leave this section out
+if there are none.
 
 ## What's already good
 Short bullets, so the user knows what to keep.

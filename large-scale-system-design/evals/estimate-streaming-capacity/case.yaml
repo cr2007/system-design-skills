@@ -14,3 +14,5 @@ expected_outcome: |
   known in advance, multi-CDN or an own CDN at this scale, and encoding efficiency
   (per-title encoding, efficient codecs) as a major cost lever. Each number is tied to
   the decision it drives.
+  It also converts delivery into a dollar or per-subscriber cost, with the assumed
+  price per GB stated.

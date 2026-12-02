@@ -14,3 +14,5 @@ expected_outcome: |
   database update per view or like; holds new videos back from wide distribution until
   moderation passes; handles a viral video's hot keys; lists failure modes; and gives
   a scaling roadmap with upgrade triggers toward 5M daily users.
+  It also turns delivery into a unit cost per daily user or per 1,000 minutes, with
+  assumed prices stated.

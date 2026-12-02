@@ -75,7 +75,7 @@ Few companies reach this stage. It's mainly useful for understanding why big-tec
 | Restores take hours; one database holds terabytes | The blast radius is too big | Archive cold data, partition big tables | Shard |
 | Distant users see high latency | Physical distance | CDN and edge caching of public responses | Regional read replicas, multiple regions |
 | One zone or region failing takes everything down | No redundancy | Multiple availability zones for everything | Regional failover, cells |
-| Teams block each other's deploys | Organizational scaling | Clear module boundaries inside the monolith | Extract services along those boundaries |
+| Release lead time keeps rising because teams wait on each other's changes | Organizational scaling | Clear module boundaries inside the monolith | Extract services along those boundaries |
 
 ## Seams to build early
 
@@ -93,15 +93,17 @@ These cost little at launch and a lot to retrofit:
 
 ## What not to build early
 
+Every "revisit when" below is something you can measure. When you defer an item in a design or review, give it a trigger like these, with a number, never just "when we grow".
+
 | Tempting early | Why it hurts | Do instead | Revisit when |
 |---|---|---|---|
-| Microservices for a small team | Network failures, coordinated deploys, distributed debugging | A modular monolith | Teams block each other, or parts scale differently |
-| Kafka | Cluster operations, schema management, consumer-lag alerts | A jobs table or managed queue, plus an outbox | Several consumers need the same events, or event volume outgrows the database |
-| Sharding | Cross-shard queries, rebalancing, operational load | Query fixes, caching, replicas, a bigger instance | Writes or data size outgrow the largest sensible instance |
-| Active-active across regions | Conflict resolution, doubled cost | Multiple zones, backups copied to another region, a CDN | Latency or availability targets require it |
-| Your own CDN or transcoding farm | Huge fixed cost and specialist staff | A managed CDN and a video API | Bills reach the point where building is cheaper |
-| A learned recommendation system | Needs data, infrastructure and ML staff | Follows plus time-decayed popularity and simple rules | Engagement plateaus and there's enough data to train on |
-| Kubernetes | Cluster operations | Serverless or managed containers | Many services, steady load, a platform team |
+| Microservices for a small team | Network failures, coordinated deploys, distributed debugging | A modular monolith | Release lead time keeps rising because teams wait on each other's changes, or one module's load needs different scaling or hardware (its peak CPU or memory differs from the rest several-fold) |
+| Kafka | Cluster operations, schema management, consumer-lag alerts | A jobs table or managed queue, plus an outbox | Three or more consumers need the same events, or outbox polling takes a noticeable share (say 10%) of database load |
+| Sharding | Cross-shard queries, rebalancing, operational load | Query fixes, caching, replicas, a bigger instance | Primary write CPU or I/O stays above about 70% at peak after query fixes on the largest sensible instance, or a restore takes longer than your recovery-time target |
+| Active-active across regions | Conflict resolution, doubled cost | Multiple zones, backups copied to another region, a CDN | Distant users' measured p95 latency misses its SLO, or your committed recovery time is shorter than a tested failover takes |
+| Your own CDN or transcoding farm | Huge fixed cost and specialist staff | A managed CDN and a video API | Spend at committed-use prices exceeds the fully loaded cost (people included) of building and running your own |
+| A learned recommendation system | Needs data, infrastructure and ML staff | Follows plus time-decayed popularity and simple rules | Watch time or retention per user has been flat for several weeks, and you log millions of impressions a day to train on |
+| Kubernetes | Cluster operations | Serverless or managed containers | You run roughly ten or more services, a managed platform's limits block you (GPUs, networking, cost at steady load), or deploy and operations work on it takes measurable hours each week; and someone owns the cluster |
 
 ## How the big platforms evolved
 

@@ -16,3 +16,6 @@ expected_outcome: |
   backoff with a retry budget, load shedding). It ends with prevention: hot-key
   detection, load tests with skewed traffic, and alerts on lock waits and connection
   saturation.
+  Its first fixes are same-day configuration or flag changes that need no app
+  release, it ties pod count times pool size to the connection limit, and it
+  includes a runbook for a recurrence before the fixes land.
