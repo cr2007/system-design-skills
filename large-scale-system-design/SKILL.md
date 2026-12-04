@@ -1,11 +1,11 @@
 ---
 name: large-scale-system-design
-description: Design, estimate, review and troubleshoot architecture for apps that must grow from launch to millions of users, such as TikTok, YouTube, Netflix, Instagram, Twitter or WhatsApp style products with video upload and streaming, feeds, recommendations, chat, live features and notifications. Works along a scaling ladder - start with the simplest system that works, then change each part when a measured signal says so. Covers back-of-the-envelope capacity estimates, sync vs async processing, hosting, queues and workers, connection pooling, read replicas, sharding and IDs, caching and hot keys, Kafka-style event streams, transcoding, adaptive bitrate and CDNs, feed fan-out and ranking pipelines, WebSockets, webhooks, rate limiting, resilience, multi-region and SLOs. Use it whenever the user asks how to build or scale an app like these, asks a system design interview question, needs capacity numbers, or hits scale limits (hot keys, replica lag, a viral spike), even if they never say system design.
+description: Design, estimate, review, challenge and troubleshoot architecture for apps that must grow from launch to millions of users, like TikTok, YouTube, Netflix, Instagram, Twitter or WhatsApp, with video, feeds, recommendations, chat, live features and notifications. Works along a scaling ladder - start with the simplest system that works, change each part when a measured signal says so, and make every component justify itself. Covers capacity estimates, latency budgets, sync vs async processing, hosting, queues, replicas, sharding and IDs, caching and hot keys, Kafka-style streams, transcoding, adaptive bitrate and CDNs, feed fan-out and ranking, WebSockets, webhooks, resilience, multi-region and SLOs. Use it whenever the user asks how to build or scale an app like these, asks a system design interview question, needs capacity numbers, hits scale limits (hot keys, replica lag, a viral spike), or asks whether a design really needs a cache, queue or service, even if they never say system design.
 ---
 
 # Large-Scale System Design
 
-Design, estimate, review and troubleshoot systems that have to grow from a first launch to millions of users. The method has two halves. The first is the foundation every app needs: how each action is processed, where each service runs, how background work and the database cope, and how outside services report back. The second is what changes as the numbers grow: capacity estimates, replicas and shards, caches and hot keys, event streams, media delivery, feeds and recommendations, real-time connections, and running across regions. A scaling ladder ties the two together, so each design fits the stage the product is at and says what comes next.
+Design, estimate, review, challenge and troubleshoot systems that have to grow from a first launch to millions of users. The method has two halves. The first is the foundation every app needs: how each action is processed, where each service runs, how background work and the database cope, and how outside services report back. The second is what changes as the numbers grow: capacity estimates, replicas and shards, caches and hot keys, event streams, media delivery, feeds and recommendations, real-time connections, and running across regions. A scaling ladder ties the two together, so each design fits the stage the product is at and says what comes next. Every component has to earn its place with a stated assumption (a number where the job is load, latency or cost), and every design says what it left out.
 
 ## Scope
 
@@ -23,6 +23,7 @@ Be honest about what a design can do. No document turns a product into YouTube. 
 | wants numbers: requests per second, storage, bandwidth, servers, cost drivers | Estimate | A's estimate sections on their own, or D |
 | has something slow, falling over, or melting under a spike | Diagnose | B: diagnosis |
 | shares a design, diagram or code to check | Review | C: review |
+| wants a design challenged: what can go, which assumption each cache, queue or service rests on, often against a latency target and a traffic pattern | Challenge | F: challenge |
 | asks one specific question ("Kafka or SQS?", "do we need to shard?") | Decide | D: decision |
 | is practising for a system design interview ("design YouTube") | Interview | E: interview walkthrough |
 
@@ -122,7 +123,13 @@ Then the scale questions:
 
 Write the answers into the output. Most designs look fine on the happy path at average load. This pass is where the real problems show up.
 
-### 12. Write the output
+### 12. Challenge your own design
+
+Read `references/challenging-a-design.md`.
+
+Before writing anything up, run the necessity test on every component beyond the baseline (one app, one database, object storage, a CDN, a jobs table). For each, name the job it does, the assumption it rests on (a number when the job is about load, latency or cost; otherwise an observable condition; label estimates as assumptions rather than inventing or dropping them), and the flip point: what would make it unnecessary. Test against today's peak and the next stage's peak from step 2, and say which. Cut or shrink what the numbers don't support. Then check the other direction: what do the numbers demand that the design lacks? Record why each kept component is there, and what you left out. In Challenge mode this test is the whole task: apply it to the user's design, against their latency target and traffic pattern.
+
+### 13. Write the output
 
 Read `references/output-formats.md` and use the template for the mode. For a filled-in design doc, see `references/examples/short-video-platform.md`.
 
@@ -144,6 +151,7 @@ These come from how real systems failed as they grew. Hold to them, and explain 
 10. **Buy before you build.** The big platforms built Vitess, Open Connect and custom transcoding chips because nothing existed at their scale. Managed databases, CDNs, streams and video APIs serve most products for a long time. Say when the bill or a hard limit justifies building.
 11. **Treat callbacks and client events as untrusted and messy.** Verify the sender, store before acknowledging, acknowledge quickly, process asynchronously, and expect duplicates and any order. For payments, the webhook is the source of truth and the redirect is a fast path.
 12. **Measure before and after.** SLOs and dashboards for each user journey come before scaling work. Without them, nobody can tell whether a change helped.
+13. **Every component earns its place.** For each cache, queue, stream, replica or service, name the job it does, the assumption it rests on (with a number wherever the job is about load, latency or cost), and what would make it unnecessary. A design that can't say what it left out, and why, is a shopping list.
 
 ## Naming platforms
 
@@ -167,5 +175,6 @@ Name concrete products (Postgres, Vitess, DynamoDB, Cassandra, Redis, Kafka, Kin
 | `references/feeds-and-recommendations.md` | Feeds, fan-out, ranking, recommendations, search |
 | `references/realtime-and-notifications.md` | WebSockets, chat, live comments, presence, push and email notifications |
 | `references/resilience-and-multi-region.md` | Timeouts, retries, rate limits, degradation, SLOs, multi-region, chaos testing |
-| `references/output-formats.md` | Step 12, in every mode |
+| `references/challenging-a-design.md` | Step 12; Challenge mode; latency budgets; "do we need a cache, queue or service?" |
+| `references/output-formats.md` | Step 13, in every mode |
 | `references/examples/short-video-platform.md` | You want to see a complete design doc |

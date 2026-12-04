@@ -1,11 +1,11 @@
 ---
 name: ai-saas-system-design
-description: Design, review and troubleshoot backend architecture for AI SaaS products (apps built on LLM APIs such as Claude, OpenAI or Gemini, or on self-hosted models) for solo developers and small teams. Covers classifying AI actions (streamed chat, background generation, agent runs, provider batch jobs), hosting per service including GPU inference, one gateway for model calls (rate limits, 429 retries, timeouts, fallbacks, prompt caching), streaming through serverless, durable AI jobs and agents, RAG ingestion and vector search with tenant isolation, token metering, credits and usage billing, plus workers, queues, connection pooling and webhook safety. Use this skill whenever the user builds or fixes an AI app, chatbot, copilot, RAG or agent backend, asks how to architect an LLM product, hits provider rate limits or runaway token costs, plans credits or usage billing, chooses pgvector or a vector database, or compares Vercel, Lambda, Railway, Modal or GPU hosting, even if they never say system design.
+description: Design, review, challenge and troubleshoot backend architecture for AI SaaS products (apps built on LLM APIs such as Claude, OpenAI or Gemini, or on self-hosted models) for solo developers and small teams. Covers classifying AI actions (streamed chat, background generation, agent runs, batch jobs), hosting including GPU inference, one gateway for model calls (rate limits, 429 retries, timeouts, fallbacks, prompt caching), streaming through serverless, durable AI jobs and agents, RAG and vector search with tenant isolation, token metering and usage billing, workers, queues, connection pooling and webhooks. Use this skill whenever the user builds or fixes an AI app, chatbot, copilot, RAG or agent backend, asks how to architect an LLM product, hits provider rate limits or runaway token costs, plans credits or usage billing, asks whether they need a vector database, semantic cache, queue or agent framework, or compares Vercel, Lambda, Railway, Modal or GPU hosting, even if they never say system design.
 ---
 
 # AI SaaS System Design
 
-Design, review and troubleshoot the backend of an AI SaaS product the way small teams actually ship one. An AI SaaS is an ordinary SaaS with one unusual dependency at its center: model calls that are slow, billed per token, rate-limited, sometimes unavailable, and non-deterministic. The method starts from how each action gets processed, then designs everything around that dependency: the model-call layer, streaming, background AI work, retrieval, the database, usage billing and webhooks.
+Design, review, challenge and troubleshoot the backend of an AI SaaS product the way small teams actually ship one. An AI SaaS is an ordinary SaaS with one unusual dependency at its center: model calls that are slow, billed per token, rate-limited, sometimes unavailable, and non-deterministic. The method starts from how each action gets processed, then designs everything around that dependency: the model-call layer, streaming, background AI work, retrieval, the database, usage billing and webhooks. Every component has to earn its place with a stated assumption (a number where the job is latency, cost or quota), and every design says what it left out.
 
 ## Scope
 
@@ -24,6 +24,7 @@ For exact provider API code, parameters, prices and rate-limit numbers, rely on 
 | is building something new and asks how to structure it | Design | A: design doc |
 | has something broken, slow, expensive or failing under load | Diagnose | B: diagnosis |
 | shares an existing design, diagram or code to check | Review | C: review |
+| wants a design challenged: what can go, which assumption each vector store, cache, queue or framework rests on, often against a latency target and a traffic pattern | Challenge | F: challenge |
 | asks one specific question ("pgvector or Pinecone?", "do I need a queue for this?") | Decide | D: decision |
 
 Pick the lightest mode that answers the request. A one-line question deserves a short decision, not a twelve-section design doc.
@@ -115,7 +116,13 @@ Then ask the AI-specific ones:
 
 Write the answers into the output. AI features usually work in the demo; this pass is where the production problems show up.
 
-### 12. Write the output
+### 12. Challenge your own design
+
+Read `references/challenging-a-design.md`.
+
+Before writing anything up, run the necessity test on every component beyond the baseline (one app, one Postgres with pgvector if needed, object storage, a gateway module, a jobs table, a usage ledger). For each, name the job it does, the assumption it rests on (a number when the job is about latency, cost or quota; otherwise an observable condition; label estimates as assumptions rather than inventing or dropping them), and the flip point: what would make it unnecessary. The model usually dominates the latency budget, so speeding up anything else rarely helps latency; judge caches on cost and quota as well. Cut or shrink what the numbers don't support, then check what the numbers demand that the design lacks. Record why each kept component is there, and what you left out. In Challenge mode this test is the whole task: apply it to the user's design, against their latency target and traffic pattern.
+
+### 13. Write the output
 
 Read `references/output-formats.md` and use the template for the mode. For a filled-in AI design doc, see `references/examples/support-assistant-saas.md`.
 
@@ -134,6 +141,7 @@ These come from how production AI apps actually fail. Hold to them, and explain 
 9. **Caching improves things; it doesn't fix them.** Prompt caching cuts the cost and latency of repeated prefixes. It's not a plan for capacity or rate limits.
 10. **Make the webhook the source of truth for payments, and treat incoming webhooks as untrusted and messy.** Verify the signature, store the event, acknowledge quickly, process asynchronously, and expect duplicates and any order.
 11. **Local is not production.** Cold starts, function duration limits, proxies that buffer responses, and provider rate limits don't show up on a laptop with one user. Call out which paths need testing after deployment.
+12. **Every component earns its place.** For each vector store, cache, queue, framework or service, name the job it does, the assumption it rests on (with a number wherever the job is about latency, cost or quota), and what would make it unnecessary. A design that can't say what it left out, and why, is a shopping list.
 
 ## Naming platforms and providers
 
@@ -153,5 +161,6 @@ Name platforms, providers and products (Vercel, Lambda, Railway, Fly.io, Modal, 
 | `references/databases-and-pooling.md` | Any database access, especially from serverless; "too many connections" errors |
 | `references/usage-and-billing.md` | Token costs, quotas, credits, usage billing, abuse |
 | `references/webhooks.md` | Payments and any provider that calls back |
-| `references/output-formats.md` | Step 12, in every mode |
+| `references/challenging-a-design.md` | Step 12; Challenge mode; AI latency budgets; "do we need a vector database, semantic cache, queue or agent framework?" |
+| `references/output-formats.md` | Step 13, in every mode |
 | `references/examples/support-assistant-saas.md` | You want to see a complete AI design doc |

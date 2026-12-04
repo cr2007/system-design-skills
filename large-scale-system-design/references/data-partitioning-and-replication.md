@@ -5,9 +5,9 @@
 Each step adds operational cost, so exhaust the cheaper ones first:
 
 1. Fix queries, request shape and indexes (`databases-and-pooling.md`)
-2. Cache hot reads (`caching-at-scale.md`)
-3. Move heavy reads to read replicas
-4. Scale the instance up. Large managed instances go a long way today
+2. Cache public responses at the CDN, and hot keys in-process (`caching-at-scale.md`)
+3. Scale the instance up. Large managed instances go a long way today
+4. Take reads off the primary: read replicas, or a shared cache where it costs less than the replicas it replaces or a hot key needs it (`challenging-a-design.md`)
 5. Split by domain: separate databases for unrelated areas (billing, messaging, analytics)
 6. Move high-volume access patterns to stores built for them (wide-column, key-value, analytics)
 7. Shard what's left

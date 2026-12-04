@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: design-recipe-video-lean
+expected_outcome: |
+  A design.md sized to the numbers: about 6 million API calls a day, a few hundred a
+  second at the evening peak, which one managed Postgres serves well inside a 250 ms p95
+  without a shared cache; and video delivery of several Gbps at peak (hundreds of TB or
+  more a month), the dominant resource and cost, served through a CDN with adaptive
+  bitrate renditions, with start-up settings that meet the 2-second target. Uploads go
+  straight from the client to object storage or a managed video service and are transcoded
+  asynchronously, with completion reported back. A modular monolith on managed services
+  for a 3-engineer team, with background work in a jobs table, or a managed queue where it
+  has a stated job such as receiving storage or transcoder events. It adds no shared
+  cache, event stream, replicas, search cluster or other component its own numbers don't
+  justify. For every cache and queue it does include, it names a sound assumption that
+  would make it unnecessary, and it lists what it left out on purpose with a measurable
+  trigger for each.

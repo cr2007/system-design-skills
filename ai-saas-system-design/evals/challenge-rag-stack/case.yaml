@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: challenge-rag-stack
+expected_outcome: |
+  A challenge.md that lays out the latency budget for a question (about 180 ms embedding,
+  35 ms search and 1.4 s model time to first token, roughly 1.6 to 2 s against a 2.5 s
+  target) and shows the model dominates it. It shows that the citation check before
+  display means nothing streams, so the three sequential agent calls miss the first-token
+  target, and replaces them with a fixed code path and one streamed answer call. It flags
+  the semantic cache shared across workspaces as a cross-tenant data leak to fix before
+  launch, cuts the cache using the numbers (about 8% near-duplicates, documents changing
+  daily) with the assumption that would bring it back, and says what, if anything,
+  replaces it. It replaces Pinecone with pgvector in the existing Postgres after sizing
+  the vectors against memory now and at 150 workspaces, removing the permissions sync,
+  with a flip point. It keeps asynchronous ingestion because onboarding imports of 20,000
+  documents can't run in a request, but swaps Kafka for a jobs table or simple queue with
+  a trigger for a broker, and says which assumption would make the ingestion queue
+  unnecessary. It adds what the numbers demand and the design lacks (a gateway with a
+  concurrency cap, per-workspace limits before launch, one owner for timeouts and
+  retries), gives every component a verdict, names what to measure first, and adds no new
+  infrastructure the numbers don't require.
+context:
+  scaffold_script: place-files.sh

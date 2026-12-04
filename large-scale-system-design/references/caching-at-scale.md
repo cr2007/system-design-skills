@@ -1,5 +1,7 @@
 # Caching at scale
 
+First check that a shared cache is needed at all: work out the latency budget and the database's utilization at peak (`challenging-a-design.md`). For public responses that are the same for every user, a CDN TTL or a small in-process cache often does the job. Personalized and long-tail reads at scale are where a shared cache earns its place.
+
 ## Small scale versus large scale
 
 In a small app, a cache should only make a working system faster. If the app survives only while the cache is warm, the first cache failure takes it down, so fix the queries first (`databases-and-pooling.md`).

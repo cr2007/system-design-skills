@@ -4,6 +4,8 @@
 
 A worker is the part of a system that handles one kind of work. When there's nothing to do, it waits. Workers doing the same job are interchangeable, so they scale horizontally: when there's too much work, add more workers rather than a more powerful one.
 
+Before adding a queue, check that the work needs one: it runs longer than the request budget, must be retried after the user has gone, is paced by a rate-limited provider, fans out, comes in bursts the system can't absorb, would tie up request workers if done inline, or piles writes onto one hot key (`challenging-a-design.md`). A 3 ms insert doesn't need a queue.
+
 ## Two forms
 
 | Form | Use when |

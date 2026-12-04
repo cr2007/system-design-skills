@@ -70,7 +70,7 @@ To get the benefit:
 
 - An exact-match cache suits deterministic, non-personal tasks, such as embedding the same chunk or classifying the same text. Key it on a hash of the model, prompt version and input. It saves money and is easy to build.
 - Never share cache entries between tenants. Avoid caching personalized or time-sensitive answers.
-- Semantic caching (serving the same answer to similar questions) risks wrong answers. Use it only where a slightly wrong answer is acceptable.
+- Semantic caching (serving the same answer to similar questions) risks wrong answers. Use it only where a slightly wrong answer is acceptable. `challenging-a-design.md` lists the conditions it has to meet, and smaller alternatives.
 
 ## Validating output
 

@@ -153,6 +153,22 @@ flowchart LR
 
 **Unit cost:** about 10 GB of delivery per daily user per month at both scales (2 PB ÷ 200,000 users; 100 PB ÷ 10 million). So delivery costs roughly 10 GB × the CDN's price per GB, per daily user per month. Take that price from CloudFront's current pricing page, note the date, and show list and committed-use figures side by side; then compare the result with expected revenue per user. At list prices, egress dominates the bill at both scales.
 
+## Why each component is here
+| Component | Job it does | Assumption it rests on | Flip point |
+|---|---|---|---|
+| Redis | Feed candidate pools (trending sets rebuilt every minute); aggregated counters; seen-sets | Skew now, capacity at the stage-2 load. Even at launch, a viral clip turns its counters into hot rows taking thousands of updates a minute, and every feed request reads the pools. At 10M users, 35,000 events and about 2,100 feed requests a second couldn't touch Postgres at all | Judged against launch alone, a jobs-table aggregator and a pools table in Postgres would do. Revisit if growth stalls below about 1M daily users and no clip draws more than about 100 counter updates a second |
+| SQS | Delivers outbox events, S3 upload events and MediaConvert completions to workers | Functional: S3 and EventBridge deliver events to a queue or function, not to a database table; several worker types consume them | Upload completion comes from the client and transcoding reports by webhook: then the jobs table would do |
+| Kinesis plus Firehose | Engagement events to the counter aggregator and the S3 archive | Two consumers need the same events, counters must be rebuildable by replay, and volume reaches 35,000 a second at target | One consumer and no need to replay: batch events straight to S3 |
+| Aurora replica | Failover target in another zone; reporting reads | Availability: losing a zone must cost under a minute of database downtime (promoting the replica), not the ten minutes or more of recreating the writer instance, which needs manual action if the whole zone is down | None at this stage: it's cheap insurance |
+| Lambda event collector | Validates and forwards client events | Built now as a cheap seam for the stage-2 load: at launch, 700 events a second would fit in the API, but at 10M users 35,000 a second would crowd it, and a small stateless function is easier to start separate than to split out later | Growth stalls below about 1M daily users (about 3,500 events a second at peak): fold it back into the API |
+
+## Left out on purpose
+| Component | Why it isn't needed now | Trigger to add it |
+|---|---|---|
+| A cache of whole feed pages | Pages are personal and read once or twice before they change, so the hit ratio would be poor. They're assembled from cached pools and metadata, which millions of pages share | Measured reuse: a user's assembled page is read several times before it changes, and assembly takes most of the 300 ms feed SLO |
+| Kubernetes | Two services run on Fargate and one on Lambda, with no cluster to operate | Roughly ten services, or a need the managed platform can't meet (ECS on EC2 covers GPUs for ranking models, so GPUs alone aren't the trigger) |
+| A WebSocket gateway | Nothing is live at launch: comments and counts refresh when a screen opens | Live streaming or live comments are scheduled (see open questions) |
+
 ## Scaling roadmap
 | Component | Now | Upgrade trigger | Next |
 |---|---|---|---|

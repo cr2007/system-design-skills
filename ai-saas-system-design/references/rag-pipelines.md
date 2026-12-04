@@ -57,10 +57,10 @@ Cross-tenant retrieval is the most serious RAG bug: it leaks one customer's docu
 
 | Step | What | Move up when |
 |---|---|---|
-| 1 | pgvector in your existing Postgres | Query latency or result quality degrades at your size, index builds strain the primary database, or ingestion load slows the app |
+| 1 | pgvector in your existing Postgres | Query latency or result quality degrades at your size, index builds strain the primary database, or ingestion load slows the app, and tuning the HNSW index, half-precision vectors (`halfvec`), a bigger instance or a separate Postgres instance for vectors hasn't fixed it |
 | 2 | A dedicated vector database (Pinecone, Qdrant, Weaviate, Turbopuffer) or a managed search service with vector support | Rarely needed early |
 
-pgvector keeps chunks, metadata and permissions in one transactional database: you can join against tenant and permission tables, use row-level security, and keep one backup. Start there. With pgvector, use an approximate index (HNSW is the common choice), make tenant filtering efficient (index `tenant_id`; when there are many tenants with small collections, partitioning by tenant can help), and watch memory during index builds.
+pgvector keeps chunks, metadata and permissions in one transactional database: you can join against tenant and permission tables, use row-level security, and keep one backup. Start there. With pgvector, use an approximate index (HNSW is the common choice), make tenant filtering efficient (index `tenant_id`; when there are many tenants with small collections, partitioning by tenant can help), and watch memory during index builds. To size the decision (the HNSW index, often 1.3 to 2 times the raw vectors, against the database's memory), see `challenging-a-design.md`.
 
 A dedicated store adds a second system to keep in sync: every insert, update and delete now happens in two places. Write to the database first, sync the vector store from a job, and reconcile the two regularly.
 

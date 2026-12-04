@@ -15,11 +15,14 @@ One Next.js app on Vercel serves the dashboard, the public chat endpoint and the
 - Workspace documents are confidential, so one workspace's content must never appear in another's answers
 - Typical chat answer: about 2,000 tokens of cached system prompt, about 3,000 tokens of retrieved chunks and history, and about 400 tokens of output (assumption: measure once live)
 - No data-residency requirements stated (assumption: confirm)
+- Chat widget availability target 99.5% a month, about 3.6 hours of downtime (assumption: confirm with pilot customers)
+- Chat time to first token under 2.5 seconds at p95, measured at the server (assumption)
+- Repeated questions: assumed under 10% of a workspace's questions (assumption: measure from logs once live)
 
 ## Actions and how they're processed
 | Action or event | Mode | Why |
 |---|---|---|
-| Visitor asks a question in the widget | Sync, streamed | They watch the answer appear; one retrieval plus one model call |
+| Visitor asks a question in the widget | Sync, streamed | They watch the answer appear; a query-rewrite call, one retrieval, then one streamed answer call |
 | Admin uploads a PDF or connects a help center | Async-internal | Extracting, chunking and embedding take minutes; the dashboard shows progress |
 | Help-center article updated (connector webhook) | Async-external | Verified, stored, then re-indexed by a job |
 | Nightly "suggested articles" report | Async-external (batch API, polled) | Nobody is waiting; batch pricing is about half |
@@ -34,6 +37,7 @@ One Next.js app on Vercel serves the dashboard, the public chat endpoint and the
 | Job worker | Indexing, batch submission and polling, webhook processing | Endpoints in the same app, called by cron | Vercel cron every minute | Each step fits the function limit; no separate service needed yet |
 | Database and vectors | State, chunks, embeddings, queues, usage ledger | Managed Postgres with pgvector, pooled | Supabase | One system, one backup; tenant filtering by joins and row-level security |
 | Inference | Answers, query rewriting, report generation | Hosted API | Claude API | No GPUs to run |
+| Embeddings | Chunk and query embeddings | Hosted API | An embeddings API (Voyage AI or OpenAI, for example) | The Claude API has no embeddings endpoint |
 | File storage | Uploaded originals | Object storage | Supabase Storage or S3 | Functions have no durable disk |
 
 ## Data flow
@@ -51,6 +55,7 @@ flowchart LR
   JOBS --> OS
   JOBS --> GW
   GW --> LLM[Claude API]
+  GW --> EMB[Embeddings API]
   ST[Stripe] -- webhooks --> WH["/api/webhooks/stripe"]
   HC[Help-center connector] -- webhooks --> WH2["/api/webhooks/helpcenter"]
   WH --> DB
@@ -95,7 +100,7 @@ flowchart LR
 
 | Key action | Model calls | Tokens in (cached) / out | Estimated cost |
 |---|---|---|---|
-| Chat answer | 1 small + 1 mid-size | ~5.5k (2k cached) / ~0.4k | Formula: uncached × input price + cached × cache price + output × output price, summed over both calls |
+| Chat answer | 1 small + 1 mid-size, plus 1 query embedding | ~5.5k (2k cached) / ~0.4k | Formula: uncached × input price + cached × cache price + output × output price, summed over both calls |
 | Index a 50-page PDF | Embedding calls in batches | ~40k embedding tokens | Embedding price × tokens |
 | Nightly report (per workspace) | 1, batched | ~20k / ~2k | About half the standard price, via the batch API |
 
@@ -122,11 +127,25 @@ Plug in the current provider prices when filling this in, and compare the estima
 | A chunk query misses the workspace filter | Cross-tenant leak | Row-level security blocks it; the isolation test fails in CI |
 | The answer model is deprecated | Behavior changes | Model pinned in config; evals run on a stored question set before switching |
 
+## Why each component is here
+| Component | Job it does | Assumption it rests on | Flip point |
+|---|---|---|---|
+| Query-rewriting call (small model) | Turns vague or conversational questions into search queries | Rewriting improves retrieval enough to pay for its time (assumption: check on an evaluation set of real questions). It fits the 2.5-second target: rewrite about 0.8 s, embedding about 0.2 s, search about 0.05 s and the answer's first token about 1 s come to about 2 s | Retrieval scores the same without it on the evaluation set, or the p95 first token passes 2.5 s: drop the call |
+
+Everything else in this design is baseline: one app, Postgres with pgvector, object storage, the gateway module, the jobs table, the usage ledger and the hosted model and embedding APIs.
+
+## Left out on purpose
+| Component | Why it isn't needed now | Trigger to add it |
+|---|---|---|
+| A semantic cache of answers | Repeats are assumed under 10% of a workspace's questions, answers draw on help articles that change, and a wrong cached answer reaches a customer. Prompt caching of the 2,000-token system prompt already cuts cost | All four conditions in `challenging-a-design.md` hold: more than about a quarter of a workspace's questions repeat, on articles that rarely change, the key covers workspace and article versions, the workspace accepts an occasional stale answer, and repeated answers are a real share of model spend |
+| An agent framework | Each reply is a fixed sequence of 2 model calls: a small model rewrites the query, retrieval runs, and one streamed call answers. No tool choice | Replies need several tools chosen by the model across steps |
+| A second generation provider | One provider with a fallback model covers overload; the 99.5% target allows about 3.6 hours of downtime a month. Embeddings already come from a separate API, with its own timeout and retry in the gateway | Provider incidents that the fallback model can't cover use up more than half the monthly downtime allowance, twice in a quarter |
+
 ## Start simple, upgrade when
 | Component | Version 1 | Upgrade trigger | Version 2 |
 |---|---|---|---|
 | Queue | `jobs` table plus cron | Hand-rolled step tracking or per-tenant concurrency getting complicated | A durable execution engine (Inngest or Trigger.dev, for example) |
-| Vectors | pgvector in Supabase | Search latency rising or index builds straining the database | A dedicated vector store, synced from Postgres |
+| Vectors | pgvector in Supabase | Search p95 above about 200 ms, or the HNSW index past about half the database's memory, after tuning the index, half-precision vectors and a bigger instance | A separate Postgres for vectors, then a dedicated vector store, synced from Postgres |
 | Gateway | A module in the app | A second provider or central budgets needed | A gateway service or proxy |
 | Concurrency cap | A Postgres counter | Lock contention on the counter | Redis |
 

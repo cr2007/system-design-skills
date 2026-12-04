@@ -56,6 +56,7 @@ Starting points for sizing only. They vary by an order of magnitude with hardwar
 - **Cache size** = the hot working set, for example the 20% of items that take 80% of reads, × item size
 - **Event volume** = daily users × events per user per day, and × event size for bytes
 - **Machines** = peak load ÷ (capacity per machine × target utilization, often 50 to 60%), plus enough spare to lose one machine or one zone
+- **Database CPU at peak** = peak queries a second × average CPU per query ÷ vCPUs. Take CPU per query from a load test: query latency and `pg_stat_statements` times include I/O and lock waits, so they overstate it. Waiting grows sharply above about 70% (`challenging-a-design.md`)
 - **Database connections** = instances at peak × pool size per instance
 
 ## Worked example: short-video app at 10 million daily users
@@ -102,7 +103,7 @@ For a Netflix-like service, the shape changes:
 At scale, the bill often breaks before the servers do, so finish every estimate with money:
 - **Unit costs:** cost per daily user per month, and per 1,000 minutes watched (or per 1,000 requests). Unit costs stay meaningful as the product grows, where a monthly total doesn't.
 - **Formula:** monthly delivery GB per daily user × price per GB, plus storage GB-months × price, plus compute. In the worked example above, 3.4 PB a day across 10 million users is about 10 GB of delivery per daily user per month.
-- **Prices:** take them from the provider's current pricing page, and write the source and date next to them. Check the plan's limits as well as its headline price: flat-rate and tiered plans often cap requests or bandwidth, and your traffic must fit inside them. Show a range: list price, and a lower committed-use figure, because negotiated pricing at petabyte volumes is usually far below list.
+- **Prices:** take them from the provider's current pricing page, and write the source and date next to them. Check the plan's limits as well as its headline price: flat-rate and tiered plans often cap requests or bandwidth, and your traffic must fit inside them. Show a range: list price, and a lower committed-use figure, because negotiated pricing at petabyte volumes is usually far below list. If you can't check current prices, still give a dollar range from labelled assumptions (for example $0.01 to $0.08 per GB) and say to confirm them. A unit cost in gigabytes alone doesn't tell anyone whether the business works.
 - **Compare with revenue per user.** If delivery alone costs more than a user brings in, the design has to change (lower bitrate caps, efficient codecs, better cache hit ratios, committed pricing) before growth makes it worse.
 
 ## Common mistakes

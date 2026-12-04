@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: challenge-league-app-spike
+expected_outcome: |
+  A challenge.md that works from the stated numbers and targets. The goal-alert spike
+  sends about 4,250 match-page requests a second, over ten times the load-tested 400 a
+  second at 20% CPU, so the current database can't serve it uncached and some caching is
+  required; the 22 ms load-tested p95 shows the problem is saturation, not slow queries.
+  Because the match page is the same for every user and may be a few seconds stale (goals
+  within 10 seconds), a short CDN TTL or a small in-process cache with request coalescing
+  replaces the Redis cluster for match pages. Only the CDN also takes the spike off the
+  API tasks; an in-process cache protects Postgres but leaves every request on the tasks.
+  The flip point is a personalized page or a tighter freshness need. Chat posts (about 250
+  a second, a few milliseconds each against a 300 ms target) can be written synchronously,
+  so that queue goes, with a flip point. Goal alerts to up to 400,000 followers stay
+  asynchronous. Kafka with one consumer is cut, deferred or replaced with a trigger. It
+  notices that a scale-out taking about 3 minutes lands as the 3-minute spike ends, and
+  recommends pre-scaling before matches, headroom, or the CDN. Every component gets a
+  verdict and a flip point, it names what to measure first, and it doesn't strip out all
+  caching.
+context:
+  scaffold_script: place-files.sh

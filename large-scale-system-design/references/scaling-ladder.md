@@ -6,6 +6,8 @@ User counts below are rough guides. The signals decide. Different parts of one p
 
 ## The stages
 
+Each list is what products at that stage typically run, not a checklist. Anything beyond the stage 0 list still has to pass the necessity test (`challenging-a-design.md`).
+
 ### Stage 0: Launch (up to roughly 10,000 daily users)
 
 - One app, built as a modular monolith, on serverless functions or a managed service
