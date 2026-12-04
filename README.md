@@ -11,6 +11,60 @@ Each skill has five modes: design a new system, diagnose a failing one, review a
 
 Both skills make every component earn its place. In Challenge mode, give Claude a design with a latency target and a traffic pattern, and ask which assumption would make a cache, queue or service unnecessary. It answers component by component, with the arithmetic, a verdict (keep, cut, defer or replace with something smaller) and the measurement that would reverse it. The same test runs on Claude's own designs, which list why each component is there and what was left out on purpose.
 
+## Challenge mode examples
+
+Give Claude a design, a latency target and a traffic pattern, and ask what it can leave out. The more of your real numbers you include, the sharper the verdicts.
+
+**Challenge an existing design (large-scale)**
+
+```text
+Our backend lead wrote this design for the league app and I think it's a shopping list.
+Targets: match page p95 under 150 ms; goals visible within 10 seconds.
+Traffic: a goal alert to 400k followers brings about 5,000 requests a second for 3 minutes,
+85% of them for the same match page. A load test put Postgres at 20% CPU at 400 page
+requests a second. Which assumption would make the Redis cache or the SQS queues
+unnecessary? Write it up in challenge.md.
+```
+
+**Challenge an AI stack (AI SaaS)**
+
+```text
+Here's the architecture for our AI knowledge assistant: Pinecone, a semantic cache shared
+across workspaces, Kafka for ingestion, and three agents in sequence per question.
+Targets: first token under 2.5 s at p95. Traffic: 5,000 questions a day, about 900k chunks,
+8% of questions repeat. Which of these pieces do we actually need, and which assumption
+would make the semantic cache or the queue unnecessary?
+```
+
+**Challenge Claude's own design**
+
+```text
+Design the backend for our recipe video app (80k daily users, API p95 under 250 ms).
+For every cache and queue you put in, tell me which assumption would make it unnecessary.
+```
+
+A follow-up works too, after any design: "Which of these components could we drop, and what would have to be true?"
+
+### What you get back
+
+Abridged from the new skill's answer to the league-app test case ([`challenge-league-app-spike`](large-scale-system-design/evals/challenge-league-app-spike/)):
+
+> **Verdict:** mostly a shopping list. Redis and two of the three SQS queues rest on assumptions the design's own numbers disprove, while the real risk isn't covered at all: in a goal spike the API tier is overrun for the full three minutes, and Redis sits behind that bottleneck, where it can't help.
+>
+> **The numbers:** the spike sends about 4,250 match-page requests a second. With no cache, that's 4,250 × 2 ms = 8.5 vCPU-seconds a second, 212% of the 4-vCPU database, so exactly one layer that collapses identical reads is needed. The 4 API tasks manage about 1,700 requests a second flat out, so two in three spike requests can't be served in time.
+
+| Component | Assumption it rests on | Holds? | Verdict | Flip point |
+|---|---|---|---|---|
+| Redis (match-page cache) | Postgres can't serve 4,250 pages a second | Only while every request reaches the origin. Behind a CDN, 10 to 50 a second do | Cut. Replace with CloudFront (1-second TTL) and an in-process single-flight cache | The page becomes personal, and in-process caching still pushes Postgres past about 60% |
+| SQS for chat posts | The insert can't fit 300 ms at 250 a second | No: a few ms each, about 6% CPU | Cut. Insert synchronously | Chat inserts pass about 25% of database CPU, or posting gains a slow step (an external moderation API) |
+| SQS for goal alerts | The work runs far longer than a request and must survive retries and provider throttling | Yes | Keep | None for doing this asynchronously |
+| SQS for provider webhooks | Applying events is slow or bursty | No: a few a minute per match, each a few-ms upsert | Replace with a `webhook_events` table, applied inline | Processing gains slow steps, or the rate grows into hundreds a second |
+| Kafka (MSK) | Several consumers need the same events, or replay | No: one consumer | Replace with Firehose into the same S3 layout | A second and third consumer need the same events, or you need replay |
+
+> **What the numbers demand that the design lacks:** the match page on CloudFront, and scheduled pre-scaling for big fixtures. CPU autoscaling waits for its alarm, then spends 3 minutes bringing in tasks, so they arrive as the 3-minute spike ends.
+
+For the full method, see `references/challenging-a-design.md` in either skill. Each one ends with a worked example: a creator-subscription app (large-scale) and a meeting-notes app (AI SaaS).
+
 ## Layout
 
 ```
