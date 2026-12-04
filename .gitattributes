@@ -1,0 +1,4 @@
+# Test-case inputs and helper scripts are not the project's language.
+**/evals/** linguist-documentation
+# The skills are Markdown, so count it for the repository language.
+*.md linguist-detectable
