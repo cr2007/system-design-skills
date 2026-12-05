@@ -3,10 +3,10 @@
 </p>
 
 <p align="center">
-  <img alt="Claude Code skills" src="https://img.shields.io/badge/Claude_Code-skills-D97757">
-  <img alt="2 skills" src="https://img.shields.io/badge/skills-2-3a4560">
-  <a href="https://github.com/di37/system-design-skills/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/di37/system-design-skills?color=D97757"></a>
-  <img alt="Last commit" src="https://img.shields.io/github/last-commit/di37/system-design-skills?color=3a4560">
+  <img alt="Claude Code skills" src="https://img.shields.io/badge/Claude_Code-skills-1A56DB">
+  <img alt="2 skills" src="https://img.shields.io/badge/skills-2-0891B2">
+  <a href="https://github.com/di37/system-design-skills/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/di37/system-design-skills?color=06B6D4"></a>
+  <img alt="Last commit" src="https://img.shields.io/github/last-commit/di37/system-design-skills?color=0B1E3D">
 </p>
 
 <p align="center">
