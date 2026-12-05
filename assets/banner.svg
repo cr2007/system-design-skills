@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">System design skills for Claude</title>
+  <desc id="desc">An architecture sketch: CDN, API, Postgres, a queue and a worker. A Redis cache is crossed out and labelled "left out on purpose", with its flip point.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1117"/>
+      <stop offset="1" stop-color="#171d2b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.12" cy="0.1" r="0.6">
+      <stop offset="0" stop-color="#d97757" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#d97757" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e8896a"/>
+      <stop offset="1" stop-color="#f2b38f"/>
+    </linearGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#8b98b0" fill-opacity="0.16"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7d8aa3"/>
+    </marker>
+    <clipPath id="card">
+      <rect width="1280" height="420" rx="24"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#card)">
+    <rect width="1280" height="420" fill="url(#bg)"/>
+    <rect width="1280" height="420" fill="url(#glow)"/>
+    <rect x="700" width="580" height="420" fill="url(#dots)"/>
+  </g>
+  <rect x="0.5" y="0.5" width="1279" height="419" rx="23.5" fill="none" stroke="#2a3245"/>
+
+  <!-- Left: title -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="64" y="104" font-size="15" font-weight="600" letter-spacing="3" fill="#e8896a">CLAUDE CODE SKILLS</text>
+    <text x="62" y="172" font-size="58" font-weight="700" fill="#f0f3f8">System design</text>
+    <text x="62" y="238" font-size="58" font-weight="700" fill="#f0f3f8">skills for <tspan fill="url(#accent)">Claude</tspan></text>
+    <text x="64" y="284" font-size="20" fill="#9aa5b8">Backend architecture, from launch to millions of users.</text>
+
+    <!-- Mode pills -->
+    <g font-size="14" font-weight="600" text-anchor="middle">
+      <rect x="64" y="318" width="76" height="30" rx="15" fill="#1d2433" stroke="#323c52"/>
+      <text x="102" y="338" fill="#c9d1de">Design</text>
+      <rect x="150" y="318" width="92" height="30" rx="15" fill="#1d2433" stroke="#323c52"/>
+      <text x="196" y="338" fill="#c9d1de">Diagnose</text>
+      <rect x="252" y="318" width="78" height="30" rx="15" fill="#1d2433" stroke="#323c52"/>
+      <text x="291" y="338" fill="#c9d1de">Review</text>
+      <rect x="340" y="318" width="98" height="30" rx="15" fill="#3a2219" stroke="#d97757"/>
+      <text x="389" y="338" fill="#f2b38f">Challenge</text>
+      <rect x="448" y="318" width="78" height="30" rx="15" fill="#1d2433" stroke="#323c52"/>
+      <text x="487" y="338" fill="#c9d1de">Decide</text>
+    </g>
+  </g>
+
+  <!-- Right: architecture sketch -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">
+    <!-- connectors -->
+    <g stroke="#7d8aa3" stroke-width="2" fill="none" marker-end="url(#arrow)">
+      <line x1="712" y1="120" x2="744" y2="120"/>
+      <line x1="880" y1="120" x2="914" y2="120"/>
+      <line x1="1050" y1="120" x2="1084" y2="120"/>
+      <line x1="985" y1="144" x2="985" y2="210"/>
+      <line x1="1050" y1="240" x2="1084" y2="240"/>
+      <line x1="1155" y1="216" x2="1155" y2="150"/>
+    </g>
+    <path d="M880,232 C900,232 910,170 930,150" stroke="#5a4038" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+
+    <!-- nodes -->
+    <g font-size="17" font-weight="600" fill="#e6eaf1">
+      <rect x="750" y="96" width="130" height="48" rx="10" fill="#1c2333" stroke="#3a4560"/>
+      <text x="815" y="126">CDN</text>
+      <rect x="920" y="96" width="130" height="48" rx="10" fill="#1c2333" stroke="#3a4560"/>
+      <text x="985" y="126">API</text>
+      <rect x="1090" y="96" width="130" height="48" rx="10" fill="#1c2333" stroke="#3a4560"/>
+      <text x="1155" y="126">Postgres</text>
+      <rect x="920" y="216" width="130" height="48" rx="10" fill="#1c2333" stroke="#3a4560"/>
+      <text x="985" y="246">Queue</text>
+      <rect x="1090" y="216" width="130" height="48" rx="10" fill="#1c2333" stroke="#3a4560"/>
+      <text x="1155" y="246">Worker</text>
+    </g>
+
+    <!-- the component that didn't earn its place -->
+    <rect x="750" y="216" width="130" height="48" rx="10" fill="#1a1716" stroke="#d97757" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <text x="815" y="246" font-size="17" font-weight="600" fill="#8f7f78" text-decoration="line-through">Redis</text>
+    <circle cx="878" cy="218" r="12" fill="#d97757"/>
+    <path d="M873,213 L883,223 M883,213 L873,223" stroke="#0d1117" stroke-width="2.4" stroke-linecap="round"/>
+    <text x="815" y="292" font-size="15" font-weight="600" fill="#e8896a">left out on purpose</text>
+    <text x="815" y="312" font-size="13" fill="#8a95a8">flip point: DB CPU past 60%</text>
+
+    <!-- metric tags -->
+    <g font-size="13" fill="#8a95a8">
+      <text x="728" y="88">4,250 req/s</text>
+      <text x="985" y="88">p95 &lt; 150 ms</text>
+    </g>
+
+    <text x="985" y="362" font-size="17" font-style="italic" fill="#c9d1de">Every component earns its place.</text>
+  </g>
+</svg>

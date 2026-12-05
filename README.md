@@ -1,4 +1,19 @@
-# System design skills for Claude
+<p align="center">
+  <img src="assets/banner.svg" alt="System design skills for Claude: design, diagnose, review, challenge and decide on backend architecture" width="100%">
+</p>
+
+<p align="center">
+  <img alt="Claude Code skills" src="https://img.shields.io/badge/Claude_Code-skills-D97757">
+  <img alt="2 skills" src="https://img.shields.io/badge/skills-2-3a4560">
+  <a href="https://github.com/di37/system-design-skills/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/di37/system-design-skills?color=D97757"></a>
+  <img alt="Last commit" src="https://img.shields.io/github/last-commit/di37/system-design-skills?color=3a4560">
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#challenge-mode-examples">Challenge mode</a> ·
+  <a href="#layout">Layout</a>
+</p>
 
 Two Claude skills for designing, reviewing and troubleshooting backend architecture. Both start from one question (how each action gets processed: sync, async through your own workers, or async through an outside service that reports back) and build out from there.
 
