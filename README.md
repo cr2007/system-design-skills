@@ -26,6 +26,22 @@ Each skill has five modes: design a new system, diagnose a failing one, review a
 
 Both skills make every component earn its place. In Challenge mode, give Claude a design with a latency target and a traffic pattern, and ask which assumption would make a cache, queue or service unnecessary. It answers component by component, with the arithmetic, a verdict (keep, cut, defer or replace with something smaller) and the measurement that would reverse it. The same test runs on Claude's own designs, which list why each component is there and what was left out on purpose.
 
+## Install
+
+Run one of the following commands, depending on whether you have [Node](https://nodejs.org) (npx) or [Bun](https://bun.sh):
+
+```bash
+# via Node.js (npx)
+npx skills@latest add di37/system-design-skills
+```
+
+```bash
+# via Bun
+bunx --bun skills@latest add di37/system-design-skills
+```
+
+Your AI agent then uses it whenever a request matches the skill's description: asking how to architect or scale an app, a design review, "do we really need this cache?", a capacity estimate, or an incident such as "too many connections" or a viral spike.
+
 ## Challenge mode examples
 
 Give Claude a design, a latency target and a traffic pattern, and ask what it can leave out. The more of your real numbers you include, the sharper the verdicts.
@@ -89,16 +105,6 @@ For the full method, see `references/challenging-a-design.md` in either skill. E
 │   └── examples/     a complete, filled-in design doc
 └── evals/            test cases: a prompt, the expected outcome, and graders
 ```
-
-## Install
-
-Copy a skill folder into your Claude skills directory, for example:
-
-```bash
-cp -R large-scale-system-design ~/.claude/skills/
-```
-
-Claude then uses it whenever a request matches the skill's description: asking how to architect or scale an app, a design review, "do we really need this cache?", a capacity estimate, or an incident such as "too many connections" or a viral spike.
 
 ## Notes
 
